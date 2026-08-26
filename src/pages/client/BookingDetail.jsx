@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { bookingAPI } from '../../services/api';
 import {
@@ -24,6 +24,8 @@ import Button from '../../components/Button';
 import Loader from '../../components/Loader';
 import BookingStatusBadge from '../../components/BookingStatusBadge';
 import PickupDropForm from '../../components/PickupDropForm';
+import ProgressTracker from '../../components/ProgressTracker';
+import { useToast } from '../../context/ToastContext';
 
 const STEPPER_STAGES = [
   { key: 'Requested', label: 'Requested', icon: Send, description: 'Slot reservation received' },
@@ -37,8 +39,11 @@ const STAGE_ORDER = ['Requested', 'Confirmed', 'In Service', 'Completed', 'Deliv
 
 const BookingDetail = () => {
   const { id } = useParams();
+  const { toast } = useToast();
   const [booking, setBooking] = useState(null);
+  const [tracking, setTracking] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [polling, setPolling] = useState(false);
   const [error, setError] = useState('');
   const [showPickupEdit, setShowPickupEdit] = useState(false);
   const [pickupData, setPickupData] = useState({
@@ -51,27 +56,47 @@ const BookingDetail = () => {
   });
   const [updatingPickup, setUpdatingPickup] = useState(false);
 
-  useEffect(() => {
-    const fetchBooking = async () => {
-      try {
-        setLoading(true);
-        const data = await bookingAPI.getBookingById(id);
-        setBooking(data);
-        if (data?.pickupAddress) {
-          setPickupData(data.pickupAddress);
-        }
-      } catch (err) {
+  const fetchTrackingAndBooking = useCallback(async (isBackground = false) => {
+    if (!id) return;
+    if (isBackground) setPolling(true);
+
+    try {
+      const [bookingData, trackingData] = await Promise.all([
+        bookingAPI.getBookingById(id),
+        bookingAPI.getTracking(id).catch(() => null),
+      ]);
+
+      setBooking(bookingData);
+      if (trackingData) {
+        setTracking(trackingData);
+      } else if (bookingData?.tracking) {
+        setTracking(bookingData.tracking);
+      }
+
+      if (bookingData?.pickupAddress) {
+        setPickupData(bookingData.pickupAddress);
+      }
+    } catch (err) {
+      if (!isBackground) {
         setError('Booking not found or could not be loaded.');
         console.error('Failed to load booking:', err);
-      } finally {
-        setLoading(false);
       }
-    };
-
-    if (id) {
-      fetchBooking();
+    } finally {
+      if (!isBackground) setLoading(false);
+      if (isBackground) setPolling(false);
     }
   }, [id]);
+
+  useEffect(() => {
+    fetchTrackingAndBooking(false);
+
+    // Live Service Polling every ~15 seconds
+    const interval = setInterval(() => {
+      fetchTrackingAndBooking(true);
+    }, 15000);
+
+    return () => clearInterval(interval);
+  }, [fetchTrackingAndBooking]);
 
   const handleUpdatePickup = async (e) => {
     e.preventDefault();
@@ -79,11 +104,16 @@ const BookingDetail = () => {
 
     setUpdatingPickup(true);
     try {
-      const res = await bookingAPI.requestPickup(booking.id, pickupData);
+      const res = await bookingAPI.requestPickup(booking.id, {
+        address: pickupData,
+        notes: pickupData.notes || '',
+      });
       setBooking(res.booking || { ...booking, pickupDrop: true, pickupAddress: pickupData });
       setShowPickupEdit(false);
+      toast.success('Doorstep pickup request updated successfully!', 'Valet Scheduled');
     } catch (err) {
       console.error('Failed to update pickup:', err);
+      toast.error('Failed to update pickup request. Please try again.');
     } finally {
       setUpdatingPickup(false);
     }
@@ -92,7 +122,7 @@ const BookingDetail = () => {
   if (loading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
-        <Loader size="lg" message="Loading live service job card..." />
+        <Loader size="lg" message="Loading live service job card & telemetry..." />
       </div>
     );
   }
@@ -151,6 +181,13 @@ const BookingDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* LIVE 5-STAGE REPAIR PROGRESS TRACKER */}
+      <ProgressTracker
+        tracking={tracking || booking.tracking || { stage: 'Repair' }}
+        isPolling={polling}
+        onRefresh={() => fetchTrackingAndBooking(true)}
+      />
 
       {/* HORIZONTAL 5-STAGE PROGRESS STEPPER */}
       <Card title="Live Service Milestones & Progress" icon={Clock}>

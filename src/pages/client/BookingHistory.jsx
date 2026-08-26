@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { bookingAPI } from '../../services/api';
-import { Calendar, Plus, Wrench, Search, Filter, ArrowRight, RotateCcw, FileText, Bike, Clock, ChevronRight, Check } from 'lucide-react';
+import { Calendar, Plus, Wrench, Search, Filter, ArrowRight, RotateCcw, FileText, Bike, Clock, ChevronRight, Check, X, Download } from 'lucide-react';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Loader from '../../components/Loader';
@@ -14,7 +14,10 @@ const BookingHistory = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [invoiceModalBooking, setInvoiceModalBooking] = useState(null);
   const [invoiceToast, setInvoiceToast] = useState(null);
 
   const navigate = useNavigate();
@@ -36,15 +39,48 @@ const BookingHistory = () => {
     fetchBookings();
   }, []);
 
-  const handleDownloadInvoice = (bookingId) => {
-    setInvoiceToast(`Invoice #${bookingId} download initiated (Payment & Invoice generation ready).`);
+  const handleDownloadInvoice = (b) => {
+    setInvoiceModalBooking(b);
+  };
+
+  const handleTriggerPdfDownload = (bookingId) => {
+    setInvoiceToast(`Invoice #${bookingId}.pdf generated & downloaded successfully.`);
+    setInvoiceModalBooking(null);
     setTimeout(() => {
       setInvoiceToast(null);
-    }, 3000);
+    }, 4000);
   };
+
+  const handleRebook = (b) => {
+    const params = new URLSearchParams({
+      vehicleId: b.vehicleId || '',
+      serviceType: b.serviceType || 'Regular Service',
+      notes: b.customNotes || '',
+    });
+    navigate(`/client/bookings/new?${params.toString()}`);
+  };
+
+  const clearFilters = () => {
+    setStatusFilter('ALL');
+    setStartDate('');
+    setEndDate('');
+    setSearchQuery('');
+  };
+
+  const hasActiveFilters = statusFilter !== 'ALL' || startDate || endDate || searchQuery;
 
   const filteredBookings = bookings.filter((b) => {
     const matchesStatus = statusFilter === 'ALL' || b.status === statusFilter;
+    
+    // Date Range Filter
+    let matchesDate = true;
+    if (startDate && b.date < startDate) {
+      matchesDate = false;
+    }
+    if (endDate && b.date > endDate) {
+      matchesDate = false;
+    }
+
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       !q ||
@@ -52,7 +88,8 @@ const BookingHistory = () => {
       b.vehicle?.model?.toLowerCase().includes(q) ||
       b.vehicle?.regNumber?.toLowerCase().includes(q) ||
       b.serviceType?.toLowerCase().includes(q);
-    return matchesStatus && matchesSearch;
+
+    return matchesStatus && matchesDate && matchesSearch;
   });
 
   if (loading) {
@@ -90,34 +127,76 @@ const BookingHistory = () => {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-chassis-900 border border-chassis-800 p-4 rounded-xl">
+      <div className="bg-chassis-900 border border-chassis-800 p-4 rounded-2xl space-y-4">
         {/* Status Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          {STATUS_FILTERS.map((s) => (
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+            {STATUS_FILTERS.map((s) => (
+              <button
+                key={s}
+                onClick={() => setStatusFilter(s)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-all ${
+                  statusFilter === s
+                    ? 'bg-brand-500 text-white shadow-glow'
+                    : 'bg-chassis-950 border border-chassis-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          {hasActiveFilters && (
             <button
-              key={s}
-              onClick={() => setStatusFilter(s)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-all ${
-                statusFilter === s
-                  ? 'bg-brand-500 text-white shadow-glow'
-                  : 'bg-chassis-950 border border-chassis-800 text-slate-400 hover:text-white'
-              }`}
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 font-semibold"
             >
-              {s}
+              <X className="w-3.5 h-3.5" /> Clear Filters
             </button>
-          ))}
+          )}
         </div>
 
-        {/* Search Field */}
-        <div className="relative min-w-[240px]">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by ID, bike, plate..."
-            className="w-full bg-chassis-950 border border-chassis-800 rounded-lg pl-9 pr-4 py-1.5 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-brand-500"
-          />
+        {/* Date Range & Search Inputs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-chassis-800">
+          <div>
+            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+              From Date
+            </label>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="w-full bg-chassis-950 border border-chassis-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-brand-500 font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+              To Date
+            </label>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="w-full bg-chassis-950 border border-chassis-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-brand-500 font-mono"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+              Search by ID, Motorcycle, or Plate
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-2 text-slate-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="e.g. BK-2026, Hunter 350, MH-12..."
+                className="w-full bg-chassis-950 border border-chassis-800 rounded-lg pl-9 pr-4 py-1.5 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-brand-500"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -129,15 +208,22 @@ const BookingHistory = () => {
           </div>
           <h3 className="text-lg font-bold text-white">No service bookings found</h3>
           <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mt-2 mb-6">
-            {statusFilter !== 'ALL' || searchQuery
-              ? 'No appointments match the selected filter criteria.'
+            {hasActiveFilters
+              ? 'No appointments match the selected filter criteria. Try adjusting dates or resetting filters.'
               : 'You have not booked any garage service bays yet.'}
           </p>
-          <Link to="/client/bookings/new">
-            <Button variant="primary" size="md" icon={Plus}>
-              Schedule Your First Service
-            </Button>
-          </Link>
+          <div className="flex justify-center gap-3">
+            {hasActiveFilters && (
+              <Button variant="secondary" size="md" onClick={clearFilters}>
+                Reset Filters
+              </Button>
+            )}
+            <Link to="/client/bookings/new">
+              <Button variant="primary" size="md" icon={Plus}>
+                Schedule Your First Service
+              </Button>
+            </Link>
+          </div>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -177,7 +263,7 @@ const BookingHistory = () => {
                         {b.date} • {b.slotTime}
                       </span>
                       <span>Service: <strong className="text-brand-400">{b.serviceType}</strong></span>
-                      <span>Workshop: <strong className="text-slate-300">{b.workshopName}</strong></span>
+                      <span>Workshop: <strong className="text-slate-300">{b.workshopName || 'Apex Speed Moto Works'}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -194,7 +280,7 @@ const BookingHistory = () => {
                       variant="ghost"
                       size="sm"
                       icon={FileText}
-                      onClick={() => handleDownloadInvoice(b.id)}
+                      onClick={() => handleDownloadInvoice(b)}
                       title="Download Tax Invoice"
                       className="hidden sm:inline-flex"
                     >
@@ -205,7 +291,7 @@ const BookingHistory = () => {
                       variant="secondary"
                       size="sm"
                       icon={RotateCcw}
-                      onClick={() => navigate('/client/bookings/new')}
+                      onClick={() => handleRebook(b)}
                       title="Re-book this service"
                       className="hidden md:inline-flex"
                     >
@@ -222,6 +308,69 @@ const BookingHistory = () => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Invoice Download Modal (Placeholder wired for Payments phase) */}
+      {invoiceModalBooking && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-chassis-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-chassis-900 border border-chassis-800 rounded-2xl p-6 max-w-md w-full shadow-glow space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-chassis-800">
+              <div className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-brand-500" />
+                <h3 className="text-base font-bold text-white">Tax Invoice Preview</h3>
+              </div>
+              <button
+                onClick={() => setInvoiceModalBooking(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-chassis-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="p-3 bg-chassis-950 rounded-xl border border-chassis-800 space-y-1.5 font-mono">
+                <div className="flex justify-between text-slate-400">
+                  <span>Invoice No:</span>
+                  <span className="text-white font-bold">INV-{invoiceModalBooking.id}</span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Vehicle:</span>
+                  <span className="text-white font-bold">{invoiceModalBooking.vehicle?.regNumber}</span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Service:</span>
+                  <span className="text-brand-400 font-bold">{invoiceModalBooking.serviceType}</span>
+                </div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Service Date:</span>
+                  <span className="text-slate-300">{invoiceModalBooking.date}</span>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-chassis-800 text-sm">
+                  <span className="font-bold text-white">Total Amount:</span>
+                  <span className="font-extrabold text-emerald-400">₹{invoiceModalBooking.estimatedCost?.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                Official GST-compliant service receipt for insurance records and warranty verification.
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="secondary" size="sm" onClick={() => setInvoiceModalBooking(null)}>
+                Close
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Download}
+                onClick={() => handleTriggerPdfDownload(invoiceModalBooking.id)}
+              >
+                Download PDF Invoice
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </div>

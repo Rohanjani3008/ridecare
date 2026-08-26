@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { vehicleAPI } from '../../services/api';
-import { Bike, ArrowLeft, Calendar, ShieldCheck, Wrench, CheckCircle2, AlertTriangle, BookOpen, Clock, Zap, Gauge } from 'lucide-react';
+import { Bike, ArrowLeft, Calendar, ShieldCheck, Wrench, CheckCircle2, AlertTriangle, BookOpen, Clock, Zap, Gauge, Activity } from 'lucide-react';
+
 import VehicleDiagram from '../../components/VehicleDiagram';
 import Card from '../../components/Card';
 import Button from '../../components/Button';

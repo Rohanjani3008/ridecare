@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { vehicleAPI, bookingAPI } from '../../services/api';
 import { Bike, Wrench, Calendar, Clock, MapPin, CheckCircle2, ArrowLeft, PlusCircle, AlertCircle, Sparkles, Shield, ChevronRight } from 'lucide-react';
 import CalendarPicker from '../../components/CalendarPicker';
@@ -8,6 +8,7 @@ import Card from '../../components/Card';
 import Button from '../../components/Button';
 import Loader from '../../components/Loader';
 import BookingStatusBadge from '../../components/BookingStatusBadge';
+import { useToast } from '../../context/ToastContext';
 
 const SERVICE_TYPES = [
   {
@@ -29,7 +30,7 @@ const SERVICE_TYPES = [
     badge: 'Diagnostic',
   },
   {
-    id: 'Custom Service',
+    id: 'Custom',
     title: 'Custom Job / Part Installation',
     description: 'Aftermarket exhaust, crash guard, auxiliary fog lights, performance sprocket or specific part installation.',
     priceEstimate: '₹1,800+',
@@ -40,10 +41,15 @@ const SERVICE_TYPES = [
 ];
 
 const NewBooking = () => {
+  const [searchParams] = useSearchParams();
+  const paramVehicleId = searchParams.get('vehicleId');
+  const paramServiceType = searchParams.get('serviceType');
+  const paramNotes = searchParams.get('notes');
+
   const [vehicles, setVehicles] = useState([]);
-  const [selectedVehicleId, setSelectedVehicleId] = useState('');
-  const [serviceType, setServiceType] = useState('Regular Service');
-  const [customNotes, setCustomNotes] = useState('');
+  const [selectedVehicleId, setSelectedVehicleId] = useState(paramVehicleId || '');
+  const [serviceType, setServiceType] = useState(paramServiceType || 'Regular Service');
+  const [customNotes, setCustomNotes] = useState(paramNotes || '');
   
   // Date & Slot state
   const tomorrow = new Date();
@@ -79,7 +85,11 @@ const NewBooking = () => {
         const data = await vehicleAPI.getVehicles();
         setVehicles(data || []);
         if (data && data.length > 0) {
-          setSelectedVehicleId(data[0].id);
+          if (paramVehicleId && data.some((v) => v.id === paramVehicleId)) {
+            setSelectedVehicleId(paramVehicleId);
+          } else if (!selectedVehicleId) {
+            setSelectedVehicleId(data[0].id);
+          }
         }
       } catch (err) {
         console.error('Failed to load vehicles:', err);
@@ -89,7 +99,7 @@ const NewBooking = () => {
     };
 
     fetchVehicles();
-  }, []);
+  }, [paramVehicleId]);
 
   const handleSlotChange = (slotId, slotTime) => {
     setSelectedSlot(slotId);
@@ -101,12 +111,12 @@ const NewBooking = () => {
     setError('');
 
     if (!selectedVehicleId) {
-      setError('Please select a vehicle or register one first.');
+      setError('Please select a motorcycle.');
       return;
     }
 
     if (!selectedDate || !selectedSlot) {
-      setError('Please choose a service date and workshop time slot.');
+      setError('Please choose an available appointment date and time slot.');
       return;
     }
 
@@ -130,9 +140,11 @@ const NewBooking = () => {
       const result = await bookingAPI.createBooking(payload);
       setSubmitting(false);
       setCreatedBooking(result);
+      toast.success(`Service booking #${result.id} successfully reserved!`, 'Booking Confirmed');
     } catch (err) {
       setSubmitting(false);
       setError(err.response?.data?.message || err.message || 'Failed to submit booking. Please try again.');
+      toast.error('Failed to create booking. Please check details.');
     }
   };
 

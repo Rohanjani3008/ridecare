@@ -1,25 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Shield, Bike, Wrench, LogIn, LogOut, User, LayoutDashboard, Calendar, Clock, PlusCircle } from 'lucide-react';
+import { Shield, Bike, Wrench, LogIn, LogOut, User, LayoutDashboard, Calendar, Clock, PlusCircle, Menu, X, Bell } from 'lucide-react';
 import Button from './Button';
+import NotificationBell from './NotificationBell';
 
 const Navbar = () => {
   const { user, isAuthenticated, role, logout } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleLogout = () => {
     logout();
+    setMobileMenuOpen(false);
     navigate('/login');
   };
 
+  const closeMobile = () => setMobileMenuOpen(false);
+
   return (
-    <header className="sticky top-0 z-50 bg-chassis-950/85 backdrop-blur-md border-b border-chassis-800">
+    <header className="sticky top-0 z-50 bg-chassis-950/90 backdrop-blur-md border-b border-chassis-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
+        <Link to="/" onClick={closeMobile} className="flex items-center gap-2.5 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center shadow-glow group-hover:scale-105 transition-transform">
             <Wrench className="w-5 h-5 text-white transform -rotate-12" />
           </div>
@@ -29,7 +34,7 @@ const Navbar = () => {
           </div>
         </Link>
 
-        {/* Center Role-Based Navigation Links */}
+        {/* Center Role-Based Navigation Links (Desktop) */}
         <nav className="hidden md:flex items-center gap-5 text-sm font-medium">
           <Link
             to="/"
@@ -56,9 +61,7 @@ const Navbar = () => {
               <Link
                 to="/client/bookings"
                 className={`flex items-center gap-1.5 transition-colors ${
-                  location.pathname === '/client/bookings' || location.pathname.startsWith('/client/bookings/') && location.pathname !== '/client/bookings/new'
-                    ? 'text-brand-400 font-semibold'
-                    : 'text-slate-300 hover:text-white'
+                  location.pathname === '/client/bookings' ? 'text-brand-400 font-semibold' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Clock className="w-4 h-4 text-brand-500" />
@@ -90,13 +93,31 @@ const Navbar = () => {
                 Workshop Center
               </Link>
               <Link
+                to="/dealer/bookings"
+                className={`flex items-center gap-1.5 transition-colors ${
+                  location.pathname === '/dealer/bookings' ? 'text-cyan-400 font-semibold' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Wrench className="w-4 h-4 text-cyan-400" />
+                Active Queue & Stages
+              </Link>
+              <Link
+                to="/dealer/workers"
+                className={`flex items-center gap-1.5 transition-colors ${
+                  location.pathname === '/dealer/workers' ? 'text-cyan-400 font-semibold' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <User className="w-4 h-4 text-cyan-400" />
+                Technicians
+              </Link>
+              <Link
                 to="/dealer/bays"
                 className={`flex items-center gap-1.5 transition-colors ${
                   location.pathname === '/dealer/bays' ? 'text-cyan-400 font-semibold' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Shield className="w-4 h-4 text-cyan-400" />
-                Bay Queue & Invoices
+                Bay Management
               </Link>
             </>
           )}
@@ -105,7 +126,7 @@ const Navbar = () => {
         {/* Right CTA / User Area */}
         <div className="flex items-center gap-3">
           {!isAuthenticated ? (
-            <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-2">
               <Link to="/login">
                 <Button variant="ghost" size="sm" icon={LogIn}>
                   Sign In
@@ -119,6 +140,9 @@ const Navbar = () => {
             </div>
           ) : (
             <div className="flex items-center gap-3">
+              {/* In-App Notification Bell */}
+              <NotificationBell role={role} />
+
               {/* User Pill Badge */}
               <div className="flex items-center gap-2.5 bg-chassis-900 border border-chassis-800 px-3 py-1.5 rounded-lg">
                 <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
@@ -139,21 +163,141 @@ const Navbar = () => {
                 </div>
               </div>
 
-              {/* Logout Button */}
+              {/* Logout Button (Desktop) */}
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
                 icon={LogOut}
                 title="Log Out"
-                className="text-slate-400 hover:text-red-400 hover:bg-red-950/30"
+                className="hidden sm:inline-flex text-slate-400 hover:text-red-400 hover:bg-red-950/30"
               >
-                <span className="hidden sm:inline">Logout</span>
+                Logout
               </Button>
             </div>
           )}
+
+          {/* Mobile Hamburger Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden p-2 rounded-lg bg-chassis-900 border border-chassis-800 text-slate-300 hover:text-white"
+            aria-label="Toggle Navigation"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Drawer Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-chassis-900 border-b border-chassis-800 px-4 py-4 space-y-3 animate-fadeIn">
+          <Link
+            to="/"
+            onClick={closeMobile}
+            className="block py-2 text-sm font-semibold text-slate-300 hover:text-brand-400"
+          >
+            Home
+          </Link>
+
+          {isAuthenticated && role === 'CLIENT' && (
+            <>
+              <Link
+                to="/client/vehicles"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-slate-300 hover:text-brand-400"
+              >
+                <Bike className="w-4 h-4 text-brand-500" />
+                My Vehicles
+              </Link>
+              <Link
+                to="/client/bookings"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-slate-300 hover:text-brand-400"
+              >
+                <Clock className="w-4 h-4 text-brand-500" />
+                My Bookings
+              </Link>
+              <Link
+                to="/client/bookings/new"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-brand-400"
+              >
+                <Calendar className="w-4 h-4 text-brand-500" />
+                Book Service Bay
+              </Link>
+              <Link
+                to="/client/notifications/preferences"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-slate-300 hover:text-brand-400"
+              >
+                <Bell className="w-4 h-4 text-brand-500" />
+                Notification Settings
+              </Link>
+            </>
+          )}
+
+          {isAuthenticated && role === 'DEALER' && (
+            <>
+              <Link
+                to="/dealer"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-cyan-400"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                Workshop Center
+              </Link>
+              <Link
+                to="/dealer/bookings"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-slate-300"
+              >
+                <Wrench className="w-4 h-4 text-cyan-400" />
+                Active Queue & Stages
+              </Link>
+              <Link
+                to="/dealer/workers"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-slate-300"
+              >
+                <User className="w-4 h-4 text-cyan-400" />
+                Technicians
+              </Link>
+              <Link
+                to="/dealer/bays"
+                onClick={closeMobile}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-slate-300"
+              >
+                <Shield className="w-4 h-4 text-cyan-400" />
+                Bay Management
+              </Link>
+            </>
+          )}
+
+          <div className="pt-3 border-t border-chassis-800 flex items-center justify-between">
+            {isAuthenticated ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={LogOut}
+                onClick={handleLogout}
+                className="w-full text-red-400 hover:bg-red-950/30"
+              >
+                Sign Out
+              </Button>
+            ) : (
+              <div className="flex gap-2 w-full">
+                <Link to="/login" onClick={closeMobile} className="flex-1">
+                  <Button variant="ghost" size="sm" className="w-full">Sign In</Button>
+                </Link>
+                <Link to="/signup" onClick={closeMobile} className="flex-1">
+                  <Button variant="primary" size="sm" className="w-full">Register</Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 };

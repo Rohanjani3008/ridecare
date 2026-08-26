@@ -8,11 +8,17 @@ const CalendarPicker = ({ selectedDate, onDateChange, selectedSlot, onSlotChange
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [weekOffset, setWeekOffset] = useState(0);
 
-  // Generate next 30 days
+  // Generate next 30 days (Strictly today + 29 days, past dates impossible)
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const availableDays = Array.from({ length: 28 }).map((_, index) => {
+  const maxDate = new Date(today);
+  maxDate.setDate(today.getDate() + 29);
+
+  const todayIso = today.toISOString().split('T')[0];
+  const maxIso = maxDate.toISOString().split('T')[0];
+
+  const availableDays = Array.from({ length: 30 }).map((_, index) => {
     const d = new Date(today);
     d.setDate(today.getDate() + index);
     const yyyy = d.getFullYear();
@@ -26,8 +32,21 @@ const CalendarPicker = ({ selectedDate, onDateChange, selectedSlot, onSlotChange
       dayNumber: d.getDate(),
       monthName: d.toLocaleDateString('en-US', { month: 'short' }),
       isToday: index === 0,
+      index,
     };
   });
+
+  // Sync weekOffset if selectedDate is in another page
+  useEffect(() => {
+    if (!selectedDate) return;
+    const foundIndex = availableDays.findIndex((d) => d.dateString === selectedDate);
+    if (foundIndex !== -1) {
+      const targetOffset = Math.floor(foundIndex / 7);
+      if (targetOffset !== weekOffset && targetOffset <= 4) {
+        setWeekOffset(targetOffset);
+      }
+    }
+  }, [selectedDate]);
 
   // Fetch slots whenever selectedDate changes
   useEffect(() => {
@@ -55,7 +74,8 @@ const CalendarPicker = ({ selectedDate, onDateChange, selectedSlot, onSlotChange
   }, [selectedDate]);
 
   // Visible days chunk (7 days at a time)
-  const visibleDays = availableDays.slice(weekOffset * 7, (weekOffset + 1) * 7);
+  const maxOffset = Math.floor((availableDays.length - 1) / 7); // 4
+  const visibleDays = availableDays.slice(weekOffset * 7, Math.min((weekOffset + 1) * 7, availableDays.length));
 
   const getPeriodIcon = (period) => {
     if (period === 'Morning') return <Sun className="w-3.5 h-3.5 text-amber-400" />;
@@ -63,43 +83,64 @@ const CalendarPicker = ({ selectedDate, onDateChange, selectedSlot, onSlotChange
     return <Moon className="w-3.5 h-3.5 text-cyan-400" />;
   };
 
+  const handleManualDateChange = (e) => {
+    const val = e.target.value;
+    if (val) {
+      onDateChange(val);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Date Carousel Header */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
             <CalendarIcon className="w-4 h-4 text-brand-500" />
             <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              Select Service Date
+              Select Service Date (~30 Days Window)
             </label>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={weekOffset === 0}
-              onClick={() => setWeekOffset((prev) => Math.max(0, prev - 1))}
-              className="p-1 rounded-md bg-chassis-950 border border-chassis-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-[11px] font-mono text-slate-400 px-1">
-              Week {weekOffset + 1} of 4
-            </span>
-            <button
-              type="button"
-              disabled={weekOffset === 3}
-              onClick={() => setWeekOffset((prev) => Math.min(3, prev + 1))}
-              className="p-1 rounded-md bg-chassis-950 border border-chassis-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+          <div className="flex items-center gap-2">
+            {/* Quick HTML Date Input for direct jump with min/max validation */}
+            <input
+              type="date"
+              min={todayIso}
+              max={maxIso}
+              value={selectedDate || todayIso}
+              onChange={handleManualDateChange}
+              className="bg-chassis-950 border border-chassis-800 text-slate-300 text-xs px-2.5 py-1 rounded-lg focus:outline-none focus:border-brand-500 font-mono"
+            />
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={weekOffset === 0}
+                onClick={() => setWeekOffset((prev) => Math.max(0, prev - 1))}
+                className="p-1 rounded-md bg-chassis-950 border border-chassis-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                title="Previous days"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="text-[11px] font-mono text-slate-400 px-1 whitespace-nowrap">
+                {weekOffset + 1} / {maxOffset + 1}
+              </span>
+              <button
+                type="button"
+                disabled={weekOffset === maxOffset}
+                onClick={() => setWeekOffset((prev) => Math.min(maxOffset, prev + 1))}
+                className="p-1 rounded-md bg-chassis-950 border border-chassis-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
+                title="Next days"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Date Tiles Grid */}
-        <div className="grid grid-cols-7 gap-2">
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
           {visibleDays.map((d) => {
             const isSelected = selectedDate === d.dateString;
             return (
@@ -135,7 +176,7 @@ const CalendarPicker = ({ selectedDate, onDateChange, selectedSlot, onSlotChange
               Available Workshop Bay Slots ({selectedDate})
             </label>
           </div>
-          <span className="text-[11px] text-slate-400">90-minute bay inspection</span>
+          <span className="text-[11px] text-slate-400">90-minute express service bay</span>
         </div>
 
         {loadingSlots ? (
