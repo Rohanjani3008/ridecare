@@ -64,7 +64,7 @@ const MyVehicles = () => {
 
       {/* Vehicles Grid */}
       {vehicles.length === 0 ? (
-        <Card className="text-center py-16">
+        <Card data-no-hover-fx="" className="text-center py-16">
           <div className="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center mx-auto mb-4 text-brand-400">
             <Bike className="w-8 h-8" />
           </div>

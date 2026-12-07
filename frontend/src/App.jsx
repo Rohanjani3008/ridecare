@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import CursorEffect from './components/CursorEffect';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -22,6 +23,7 @@ import RoleRoute from './routes/RoleRoute';
 function App() {
   return (
     <div className="min-h-screen flex flex-col bg-chassis-950 text-slate-100 selection:bg-brand-500 selection:text-white">
+      <CursorEffect />
       <Navbar />
       <main className="flex-1">
         <Routes>

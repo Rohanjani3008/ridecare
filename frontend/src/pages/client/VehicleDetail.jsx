@@ -188,7 +188,7 @@ const VehicleDetail = () => {
           </div>
 
           {/* Service Intervals Table / Cards */}
-          <Card title="Recommended Service Intervals" subtitle="Structured by mileage and elapsed time" icon={Clock}>
+          <Card data-no-hover-fx="" title="Recommended Service Intervals" subtitle="Structured by mileage and elapsed time" icon={Clock}>
             <div className="space-y-6 mt-4">
               {guidance.intervals?.map((inv, idx) => (
                 <div
@@ -221,7 +221,7 @@ const VehicleDetail = () => {
           </Card>
 
           {/* Preventative Tips */}
-          <Card title="Mechanic Pro Tips" icon={Zap}>
+          <Card data-no-hover-fx="" title="Mechanic Pro Tips" icon={Zap}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
               {guidance.tips?.map((tip, idx) => (
                 <div key={idx} className="p-3.5 bg-chassis-950 rounded-lg border border-chassis-800/80 flex items-start gap-3">

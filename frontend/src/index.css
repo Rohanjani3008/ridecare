@@ -22,3 +22,89 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #f97316;
 }
+
+/* Interactive cursor glow, hover scale, and click ripple */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 300px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform;
+  background: radial-gradient(
+    circle,
+    rgba(99, 102, 241, 0.22) 0%,
+    rgba(168, 85, 247, 0.12) 45%,
+    transparent 72%
+  );
+  filter: blur(28px);
+  transition: opacity 0.25s ease, width 0.2s ease, height 0.2s ease, margin 0.2s ease;
+}
+
+.cursor-glow--visible {
+  opacity: 1;
+}
+
+.cursor-glow--active {
+  width: 340px;
+  height: 340px;
+  margin-left: -20px;
+  margin-top: -20px;
+}
+
+:where(button, a[href], [data-hover-card]):not(:disabled):not([data-no-hover-fx]) {
+  transition: scale 0.2s ease, box-shadow 0.2s ease;
+}
+
+:where(.cursor-hover-active) {
+  scale: 1.05;
+  box-shadow: 0 10px 25px -8px rgba(99, 102, 241, 0.28);
+}
+
+.cursor-ripple {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 9999;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    rgba(129, 140, 248, 0.45) 0%,
+    rgba(168, 85, 247, 0.2) 60%,
+    transparent 100%
+  );
+  animation: cursor-ripple-expand 0.45s ease-out forwards;
+}
+
+@keyframes cursor-ripple-expand {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .cursor-glow,
+  .cursor-ripple {
+    display: none !important;
+  }
+
+  :where(button, a[href], [data-hover-card]):not(:disabled):not([data-no-hover-fx]) {
+    transition: none;
+  }
+
+  :where(.cursor-hover-active) {
+    scale: 1;
+    box-shadow: none;
+  }
+}

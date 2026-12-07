@@ -86,6 +86,7 @@ const Toast = ({ id, message, title, type = 'success', duration = 4000, onClose 
       </div>
 
       <button
+        data-no-hover-fx=""
         onClick={() => onClose(id)}
         className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
         aria-label="Dismiss notification"

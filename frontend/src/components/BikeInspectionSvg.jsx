@@ -20,7 +20,7 @@ const BikeInspectionSvg = ({ interactive = true, onSelectPart }) => {
   const selected = parts[activePart] || parts.engine;
 
   return (
-    <div className="bg-chassis-900 border border-chassis-800 rounded-xl p-5 shadow-xl">
+    <div data-no-hover-fx="" className="bg-chassis-900 border border-chassis-800 rounded-xl p-5 shadow-xl">
       <div className="flex items-center justify-between mb-4 pb-2 border-b border-chassis-800">
         <div>
           <span className="text-xs uppercase tracking-wider text-brand-500 font-bold">Interactive Diagnostics</span>

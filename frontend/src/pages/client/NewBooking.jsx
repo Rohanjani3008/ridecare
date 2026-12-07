@@ -250,7 +250,7 @@ const NewBooking = () => {
 
       <form onSubmit={handleSubmit} className="space-y-8" noValidate>
         {/* SECTION 1: SELECT VEHICLE */}
-        <Card title="1. Select Motorcycle from Your Garage" icon={Bike}>
+        <Card data-no-hover-fx="" title="1. Select Motorcycle from Your Garage" icon={Bike}>
           {vehicles.length === 0 ? (
             <div className="p-4 bg-chassis-950 rounded-xl border border-chassis-800 text-center space-y-3">
               <p className="text-xs text-slate-400">You don't have any registered vehicles yet.</p>
@@ -290,7 +290,7 @@ const NewBooking = () => {
         </Card>
 
         {/* SECTION 2: SELECT SERVICE TYPE */}
-        <Card title="2. Select Service Type" icon={Wrench}>
+        <Card data-no-hover-fx="" title="2. Select Service Type" icon={Wrench}>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {SERVICE_TYPES.map((st) => {
               const isSelected = serviceType === st.id;
@@ -344,7 +344,7 @@ const NewBooking = () => {
         </Card>
 
         {/* SECTION 3: CALENDAR & TIME SLOTS */}
-        <Card title="3. Choose Date & Time Slot" icon={Calendar}>
+        <Card data-no-hover-fx="" title="3. Choose Date & Time Slot" icon={Calendar}>
           <CalendarPicker
             selectedDate={selectedDate}
             onDateChange={setSelectedDate}
@@ -354,7 +354,7 @@ const NewBooking = () => {
         </Card>
 
         {/* SECTION 4: PICKUP & DROP LOGISTICS */}
-        <Card title="4. Doorstep Pickup & Return" icon={MapPin}>
+        <Card data-no-hover-fx="" title="4. Doorstep Pickup & Return" icon={MapPin}>
           <div className="space-y-4">
             <div className="flex items-center justify-between p-4 bg-chassis-950 rounded-xl border border-chassis-800">
               <div className="space-y-0.5">

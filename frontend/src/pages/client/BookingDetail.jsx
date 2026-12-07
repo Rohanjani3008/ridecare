@@ -190,7 +190,7 @@ const BookingDetail = () => {
       />
 
       {/* HORIZONTAL 5-STAGE PROGRESS STEPPER */}
-      <Card title="Live Service Milestones & Progress" icon={Clock}>
+      <Card data-no-hover-fx="" title="Live Service Milestones & Progress" icon={Clock}>
         <div className="pt-2 pb-6">
           <div className="grid grid-cols-5 gap-2 relative">
             {STEPPER_STAGES.map((stage, idx) => {
@@ -260,7 +260,7 @@ const BookingDetail = () => {
         
         {/* Left Col: Itemized Service & Parts Bill */}
         <div className="lg:col-span-7 space-y-6">
-          <Card title="Itemized Job Card & Parts Bill" icon={Wrench}>
+          <Card data-no-hover-fx="" title="Itemized Job Card & Parts Bill" icon={Wrench}>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-chassis-950 text-slate-400 uppercase tracking-wider border-b border-chassis-800">

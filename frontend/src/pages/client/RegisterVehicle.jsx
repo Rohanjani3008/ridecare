@@ -113,7 +113,7 @@ const RegisterVehicle = () => {
         </div>
       </div>
 
-      <Card>
+      <Card data-no-hover-fx="">
         {serverError && (
           <div className="mb-5 p-3.5 bg-red-950/70 border border-red-800/80 rounded-lg text-red-300 text-xs flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />

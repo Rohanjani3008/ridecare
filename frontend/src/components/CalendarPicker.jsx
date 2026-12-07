@@ -147,6 +147,7 @@ const CalendarPicker = ({ selectedDate, onDateChange, selectedSlot, onSlotChange
               <button
                 key={d.dateString}
                 type="button"
+                data-no-hover-fx=""
                 onClick={() => onDateChange(d.dateString)}
                 className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-all duration-200 ${
                   isSelected

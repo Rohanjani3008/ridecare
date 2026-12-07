@@ -131,7 +131,7 @@ const NotificationPreferences = () => {
       <form onSubmit={handleSave} className="space-y-8">
         
         {/* SECTION 1: DELIVERY CHANNELS */}
-        <Card title="Preferred Delivery Channels" icon={Bell}>
+        <Card data-no-hover-fx="" title="Preferred Delivery Channels" icon={Bell}>
           <p className="text-xs text-slate-400 mb-6">
             Select the communication channels you wish to enable for your account.
           </p>
@@ -218,7 +218,7 @@ const NotificationPreferences = () => {
         </Card>
 
         {/* SECTION 2: NOTIFICATION CATEGORIES */}
-        <Card title="Notification Categories & Events" icon={Shield}>
+        <Card data-no-hover-fx="" title="Notification Categories & Events" icon={Shield}>
           <div className="divide-y divide-chassis-800">
             
             {/* 1. Booking Updates */}

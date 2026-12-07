@@ -191,7 +191,7 @@ const Navbar = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-chassis-900 border-b border-chassis-800 px-4 py-4 space-y-3 animate-fadeIn">
+        <div data-no-hover-fx="" className="md:hidden bg-chassis-900 border-b border-chassis-800 px-4 py-4 space-y-3 animate-fadeIn">
           <Link
             to="/"
             onClick={closeMobile}

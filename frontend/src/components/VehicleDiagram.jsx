@@ -156,7 +156,7 @@ const VehicleDiagram = ({ vehicleId, partStatuses = {}, onIssueReported }) => {
   };
 
   return (
-    <div className="bg-chassis-900/90 backdrop-blur border border-chassis-800 rounded-2xl p-6 shadow-card-dark relative overflow-hidden">
+    <div data-no-hover-fx="" className="bg-chassis-900/90 backdrop-blur border border-chassis-800 rounded-2xl p-6 shadow-card-dark relative overflow-hidden">
       
       {/* Header Info Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-chassis-800">

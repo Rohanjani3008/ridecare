@@ -12,6 +12,7 @@ const Card = ({
 }) => {
   return (
     <div
+      data-hover-card=""
       className={`bg-chassis-900/90 backdrop-blur border border-chassis-800 rounded-xl p-6 shadow-card-dark transition-all duration-300 ${
         glow ? 'border-brand-500/40 shadow-glow' : 'hover:border-chassis-700'
       } ${className}`}
