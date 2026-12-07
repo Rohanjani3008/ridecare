@@ -835,14 +835,16 @@ api.interceptors.request.use(
       const url = config.url || '';
       await new Promise((resolve) => setTimeout(resolve, 180)); // 180ms latency
 
-      // Extract current user ID from token
+      // Extract current user ID and role from token
       let currentUserId = 'usr_c01';
+      let currentUserRole = 'CLIENT';
       if (token) {
         try {
           const parts = token.split('.');
           if (parts.length >= 2) {
             const payload = JSON.parse(atob(parts[1]));
             if (payload.sub) currentUserId = payload.sub;
+            if (payload.role) currentUserRole = payload.role;
           }
         } catch (e) {
           // ignore
